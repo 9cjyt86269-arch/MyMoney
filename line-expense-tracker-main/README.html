@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINE Money Sheet — คู่มือโปรเจกต์</title>
+<style>
+  :root{
+    --bg:#0d0d10; --bg-2:#15151a; --bg-inset:#1c1c22; --card:#16161c;
+    --stroke:#2a2a32; --stroke-strong:#34343d;
+    --text:#f2f2f5; --text-2:#c2c2cc; --text-3:#8a8a96;
+    --blue:#5aa9ff; --green:#4cd964; --orange:#ffb340; --purple:#c98cf2; --red:#ff6b62; --teal:#5cd0e6;
+    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Sukhumvit Set","Noto Sans Thai",sans-serif;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{display:grid;grid-template-columns:262px 1fr;max-width:1180px;margin:0 auto;gap:0;}
+  /* ---- TOC ---- */
+  nav.toc{
+    position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+    padding:30px 18px 40px;border-right:1px solid var(--stroke);background:var(--bg-2);
+  }
+  nav.toc .brand{font-weight:700;font-size:15px;letter-spacing:.2px;margin-bottom:4px;}
+  nav.toc .brand .dot{color:var(--green)}
+  nav.toc .tag{font-size:11px;color:var(--text-3);margin-bottom:20px;display:block}
+  nav.toc a{display:block;color:var(--text-3);text-decoration:none;font-size:12.7px;padding:5px 10px;border-radius:7px;border-left:2px solid transparent;}
+  nav.toc a:hover{color:var(--text);background:var(--bg-inset)}
+  nav.toc a.h2{padding-left:22px;font-size:12px}
+  nav.toc a.lead{color:var(--blue);font-weight:600}
+  /* ---- content ---- */
+  main{padding:44px 52px 120px;min-width:0;}
+  h1{font-size:30px;line-height:1.25;margin:0 0 8px;letter-spacing:-.4px}
+  .sub{color:var(--text-3);font-size:15px;margin:0 0 30px}
+  h2{font-size:22px;margin:54px 0 14px;padding-top:14px;letter-spacing:-.2px;border-top:1px solid var(--stroke)}
+  h2 .num{color:var(--text-3);font-weight:600;margin-right:10px;font-variant-numeric:tabular-nums}
+  h3{font-size:16.5px;margin:30px 0 10px;color:var(--text)}
+  p{color:var(--text-2);margin:12px 0}
+  a.x{color:var(--blue);text-decoration:none}
+  a.x:hover{text-decoration:underline}
+  code.inl{font-family:var(--mono);font-size:.86em;background:var(--bg-inset);border:1px solid var(--stroke);border-radius:6px;padding:1px 6px;color:#ffd9a3;white-space:nowrap}
+  strong{color:var(--text)}
+  ul,ol{color:var(--text-2);padding-left:22px}
+  li{margin:6px 0}
+  /* code blocks */
+  figure.code{margin:18px 0;border:1px solid var(--stroke);border-radius:12px;overflow:hidden;background:#0a0a0d}
+  figure.code figcaption{font-family:var(--mono);font-size:11.5px;color:var(--text-3);background:var(--bg-inset);padding:8px 14px;border-bottom:1px solid var(--stroke);display:flex;gap:8px;align-items:center}
+  figure.code figcaption::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;box-shadow:14px 0 0 var(--orange),28px 0 0 var(--red);margin-right:34px}
+  figure.code pre{margin:0;padding:15px 16px;overflow-x:auto;border-left:3px solid var(--blue)}
+  figure.code.agent pre{border-left-color:var(--green)}
+  figure.code.model pre{border-left-color:var(--purple)}
+  figure.code.sec pre{border-left-color:var(--red)}
+  figure.code code{font-family:var(--mono);font-size:12.7px;line-height:1.62;color:#e6e6ea;white-space:pre;display:block}
+  /* callouts */
+  .note{border-radius:12px;padding:13px 16px 13px 16px;margin:18px 0;font-size:14px;border:1px solid var(--stroke);background:var(--bg-2);position:relative;padding-left:46px}
+  .note::before{position:absolute;left:15px;top:12px;font-size:16px}
+  .note.why{border-color:#3a4a2e;background:#171c12}
+  .note.why::before{content:"💡"}
+  .note.warn{border-color:#4a3a2e;background:#1c1712}
+  .note.warn::before{content:"⚠️"}
+  .note.key{border-color:#2e3a4a;background:#121821}
+  .note.key::before{content:"🔑"}
+  .note b{color:var(--text)}
+  /* pipeline steps */
+  .flow{display:flex;flex-direction:column;gap:0;margin:22px 0}
+  .step{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px dashed var(--stroke)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg-inset);border:1px solid var(--stroke-strong);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--green)}
+  .step .b{min-width:0}
+  .step .t{font-weight:600;color:var(--text)}
+  .step .d{font-size:13.5px;color:var(--text-3)}
+  .step .tool{font-family:var(--mono);font-size:11px;color:var(--orange)}
+  /* table */
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--stroke)}
+  th{color:var(--text-3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td{color:var(--text-2)}
+  td code{font-family:var(--mono);color:#ffd9a3;font-size:12.5px}
+  .pill{display:inline-block;font-size:11px;font-family:var(--mono);padding:1px 8px;border-radius:20px;border:1px solid var(--stroke-strong)}
+  .diagram{font-family:var(--mono);font-size:12px;color:var(--text-2);background:#0a0a0d;border:1px solid var(--stroke);border-radius:12px;padding:18px;overflow-x:auto;white-space:pre;line-height:1.5;margin:18px 0}
+  .foot{margin-top:60px;padding-top:20px;border-top:1px solid var(--stroke);color:var(--text-3);font-size:12.5px}
+  /* ---- copy buttons (AI export) ---- */
+  .copy-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 30px}
+  .copy-all{font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+    background:var(--blue);color:#06121f;border:none;border-radius:9px;padding:9px 16px;transition:.15s}
+  .copy-all:hover{filter:brightness(1.08)}
+  .copy-all:active{transform:translateY(1px)}
+  .copy-all.ok{background:var(--green)}
+  .copy-tools .hint{font-size:12px;color:var(--text-3)}
+  h2 .copy-btn{float:right;font-family:var(--mono);font-size:11px;font-weight:400;cursor:pointer;
+    color:var(--text-3);background:var(--bg-inset);border:1px solid var(--stroke);border-radius:7px;
+    padding:3px 10px;margin:2px 0 0 12px;transition:.15s;letter-spacing:0}
+  h2 .copy-btn:hover{color:var(--text);background:var(--bg-2);border-color:var(--stroke-strong)}
+  h2 .copy-btn:active{transform:translateY(1px)}
+  h2 .copy-btn.ok{color:var(--green);border-color:#2e4a32;background:#131a14}
+  @media(max-width:880px){.wrap{grid-template-columns:1fr}nav.toc{display:none}main{padding:30px 20px 80px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toc">
+  <div class="brand"><span class="dot">●</span> LINE Money Sheet</div>
+  <span class="tag">คู่มือโปรเจกต์ · README</span>
+  <a class="lead" href="#intro">บทนำ</a>
+  <a href="#deliverables">Deliverables</a>
+  <a class="lead" href="#arch">★ สถาปัตยกรรม</a>
+  <a href="#quickstart">เริ่มใช้งาน</a>
+  <a href="#config">ตั้งค่า 3 ค่า</a>
+  <a href="#structure">โครงสร้างโปรเจกต์</a>
+  <a href="#design">Design System</a>
+  <a class="lead" href="#deploy">★ Deploy ขึ้นใช้จริง</a>
+  <a href="#roadmap">Roadmap</a>
+</nav>
+
+<main>
+  <h1>💰 LINE Money Sheet</h1>
+  <p class="sub">จดเงินใน LINE · เก็บลง Google Sheet — สร้างระบบจดรายรับรายจ่ายบน LINE ใช้ Google Sheet เป็นฐานข้อมูล ไม่ต้องเขียน Backend</p>
+
+  <h2 id="intro"><span class="num">00</span>บทนำ</h2>
+  <p>แอป <strong>LIFF</strong> (LINE Front-end Framework) สำหรับจดรายรับรายจ่ายผ่านแชท LINE ข้อมูลทั้งหมดเก็บใน <strong>Google Sheet ของผู้ใช้เอง</strong> ผ่าน Google Apps Script</p>
+  <div class="note key"><b>หัวใจของโปรเจกต์:</b> ไม่ต้องเขียน Backend ไม่ต้องมี Database — แค่ Copy เทมเพลต กรอกค่า 3 ตัว แล้ว Deploy ก็ใช้ได้ทันที</div>
+
+  <h2 id="deliverables"><span class="num">01</span>Deliverables</h2>
+  <p>ตาม design <strong>"LINE Money Sheet"</strong> จาก Claude Design มี 4 ส่วนหลัก</p>
+  <table>
+    <tr><th>#</th><th>ส่วน</th><th>สถานะ</th></tr>
+    <tr><td>01</td><td><strong>LIFF App</strong> — Dashboard / เพิ่มรายการ / ประวัติ / ตั้งค่า</td><td>✅</td></tr>
+    <tr><td>02</td><td><strong>Flex Message</strong> — พิมพ์ในแชท → แยกหมวด/วันที่ → บันทึก + ตอบการ์ด (<code>Code.gs</code>)</td><td>✅ โค้ดพร้อม*</td></tr>
+    <tr><td>03</td><td><strong>คู่มือ Setup</strong> — Step-by-step ใน <code>docs/</code></td><td>✅</td></tr>
+    <tr><td>04</td><td><strong>Web Dashboard</strong> — KPI + กราฟแนวโน้ม + donut (<code>/web</code>)</td><td>✅</td></tr>
+  </table>
+
+  <h2 id="arch"><span class="num">02</span>★ สถาปัตยกรรม</h2>
+  <p>ไหลข้อมูลทางเดียวจาก LINE → เว็บแอป → Apps Script → Sheet โดยไม่ต้องเขียน/ดูแล Backend server เอง (เว็บแอปโฮสต์ฟรีบน Vercel · Backend+DB ใช้ Google ฟรี)</p>
+  <div class="diagram">LINE OA  →  LIFF App (Next.js)  →  Google Apps Script (Web App)  →  Google Sheet
+                                                                    ├─ Transactions
+                                                                    ├─ Categories
+                                                                    └─ Settings</div>
+  <table>
+    <tr><th>ชั้น</th><th>เทคโนโลยี</th></tr>
+    <tr><td>Frontend</td><td>Next.js 14 (App Router) + TypeScript + React 18 + <code>@line/liff</code></td></tr>
+    <tr><td>Backend</td><td>Google Apps Script (<code>doGet</code>/<code>doPost</code>) — ไม่ต้องเขียน/ดูแล Backend server เอง (รันบน Google ฟรี)</td></tr>
+    <tr><td>Database</td><td>Google Sheet (3 หน้า: Transactions, Categories, Settings)</td></tr>
+    <tr><td>Host (frontend)</td><td>Vercel ฟรี — ตัวเว็บแอปต้องโฮสต์ที่ไหนสักที่</td></tr>
+  </table>
+
+  <h2 id="quickstart"><span class="num">03</span>เริ่มใช้งาน</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><div class="b"><div class="t">ติดตั้ง dependencies</div><div class="d"><span class="tool">npm install</span></div></div></div>
+    <div class="step"><div class="n">2</div><div class="b"><div class="t">ตั้งค่า (หรือข้ามไปรัน demo mode)</div><div class="d">คัดลอก <span class="tool">.env.example</span> → <span class="tool">.env.local</span> แล้วแก้ค่า 3 ตัว</div></div></div>
+    <div class="step"><div class="n">3</div><div class="b"><div class="t">รัน dev server</div><div class="d"><span class="tool">npm run dev</span> → เปิด http://localhost:3000</div></div></div>
+  </div>
+  <figure class="code agent"><figcaption>terminal — เริ่มต้นโปรเจกต์</figcaption><pre><script type="text/plain"># 1) ติดตั้ง
+npm install
+
+# 2) ตั้งค่า (หรือข้ามไปเลยเพื่อรัน demo mode)
+cp .env.example .env.local
+#   แก้ค่า 3 ตัวใน .env.local
+
+# 3) รัน dev
+npm run dev
+#   เปิด http://localhost:3000</script></pre></figure>
+  <div class="note why"><b>Demo mode:</b> ถ้าไม่ได้ตั้งค่า <code>.env.local</code> แอปจะรันด้วยข้อมูลตัวอย่างทันที (ไม่ต้องเชื่อม LINE / Google Sheet) — เหมาะกับลองเล่นและพัฒนา UI</div>
+
+  <h2 id="config"><span class="num">04</span>ตั้งค่าใช้งานจริง (แก้แค่ 3 ค่า)</h2>
+  <figure class="code"><figcaption>.env.local</figcaption><pre><script type="text/plain">NEXT_PUBLIC_LIFF_ID=2006xxxxxx-aBcdEfGh
+NEXT_PUBLIC_GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/AKfyc.../exec
+NEXT_PUBLIC_APP_NAME=LINE Money Sheet</script></pre></figure>
+  <table>
+    <tr><th>ค่า</th><th>ได้จาก</th></tr>
+    <tr><td><code>NEXT_PUBLIC_LIFF_ID</code></td><td>LINE Login channel › LIFF</td></tr>
+    <tr><td><code>NEXT_PUBLIC_GOOGLE_SCRIPT_URL</code></td><td>Apps Script Web App (Deploy)</td></tr>
+    <tr><td><code>NEXT_PUBLIC_APP_NAME</code></td><td>ตั้งชื่อเอง</td></tr>
+  </table>
+  <p>วิธีหาค่าแต่ละตัวดูที่ <code>docs/setup-google-sheet.md</code> · <code>docs/setup-line.md</code> · <code>docs/member-guide.md</code></p>
+
+  <h2 id="structure"><span class="num">05</span>โครงสร้างโปรเจกต์</h2>
+  <figure class="code"><figcaption>file tree</figcaption><pre><script type="text/plain">.
+├─ app/
+│  ├─ (liff)/                 # LIFF app (มือถือ) — มี header + bottom nav ร่วมกัน
+│  │  ├─ page.tsx             # 🏠 Dashboard
+│  │  ├─ add/page.tsx         # ＋ เพิ่มรายการ
+│  │  ├─ history/page.tsx     # 🧾 ประวัติ
+│  │  ├─ settings/page.tsx    # ⚙️ ตั้งค่า
+│  │  └─ layout.tsx           # App shell
+│  ├─ web/                    # 📊 Web Dashboard (เดสก์ท็อป)
+│  ├─ providers.tsx           # AppProvider (state กลาง: txns + LIFF profile)
+│  ├─ layout.tsx              # root + ฟอนต์ Prompt
+│  └─ globals.css             # design tokens
+├─ components/                # SummaryCards, TransactionForm, TransactionList, ฯลฯ
+├─ lib/
+│  ├─ liff.ts                 # เชื่อม LINE Login (LIFF)
+│  ├─ google-script.ts        # อ่าน/เขียน Google Sheet (+ demo fallback)
+│  ├─ categories.ts           # หมวดหมู่ + อีโมจิ + สี
+│  ├─ derive.ts               # คำนวณยอด/จัดกลุ่ม/donut
+│  ├─ format.ts               # ฟอร์แมตเงิน/วันที่ไทย
+│  ├─ demo-data.ts            # ข้อมูลตัวอย่าง
+│  └─ types.ts
+├─ google-apps-script/
+│  └─ Code.gs                 # backend (วางใน Apps Script)
+├─ docs/                      # คู่มือ setup (3 ไฟล์)
+├─ prd.md                     # เอกสารต้นทาง
+└─ .env.example</script></pre></figure>
+
+  <h2 id="design"><span class="num">06</span>Design System</h2>
+  <p>ที่มา: Claude Design project <strong>"LINE Money Sheet"</strong></p>
+  <table>
+    <tr><th>Token</th><th>ค่า</th></tr>
+    <tr><td>Accent (LINE green)</td><td><code>#06C755</code> / dark <code>#04A14B</code></td></tr>
+    <tr><td>Expense red</td><td><code>#E64545</code></td></tr>
+    <tr><td>ฟอนต์</td><td>Prompt (ไทย), JetBrains Mono (โค้ด)</td></tr>
+    <tr><td>หมวดหมู่</td><td>อาหาร 🍜 · เดินทาง 🚌 · ที่พัก 🏠 · บิล ⚡ · ช้อปปิ้ง 🛍️ · บันเทิง 🎬 · เงินเดือน 💼 · รายได้เสริม 🎨</td></tr>
+  </table>
+
+  <h2 id="deploy"><span class="num">07</span>★ Deploy ขึ้นใช้จริง</h2>
+  <p>คู่มือ "เริ่มใช้งาน" ด้านบนพาไปแค่ <code>npm run dev</code> (localhost) สำหรับพัฒนา/ลองเล่น — <strong>ใช้กับ LINE จริงไม่ได้</strong> เพราะ LIFF บังคับให้ Endpoint เป็น public HTTPS</p>
+  <div class="diagram">DEV  :  เครื่องคุณ ─▶ localhost:3000             (LINE มองไม่เห็น)
+PROD :  ทุกคน     ─▶ https://your-app.vercel.app  (LINE เปิดได้)</div>
+  <p>มี 3 ส่วนต้องทำให้ online:</p>
+  <table>
+    <tr><th>ส่วน</th><th>วิธีทำให้ online</th></tr>
+    <tr><td>เว็บแอป (Next.js)</td><td>Deploy ขึ้น Vercel → ได้ HTTPS URL</td></tr>
+    <tr><td>Google Apps Script</td><td>Deploy เป็น Web App → ได้ <code>/exec</code> URL (public อยู่แล้ว)</td></tr>
+    <tr><td>LINE LIFF</td><td>เอา URL เว็บแอปไปตั้งเป็น Endpoint URL</td></tr>
+  </table>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><div class="b"><div class="t">push โค้ดขึ้น GitHub</div><div class="d"><span class="tool">git init &amp;&amp; git add . &amp;&amp; git commit</span> แล้ว push (<code>.env.local</code> ถูก ignore อยู่แล้ว)</div></div></div>
+    <div class="step"><div class="n">2</div><div class="b"><div class="t">Import เข้า Vercel</div><div class="d">vercel.com › Add New › Project — Framework ขึ้น Next.js อัตโนมัติ</div></div></div>
+    <div class="step"><div class="n">3</div><div class="b"><div class="t">ใส่ Environment Variables 3 ตัว</div><div class="d"><span class="tool">NEXT_PUBLIC_LIFF_ID</span> · <span class="tool">NEXT_PUBLIC_GOOGLE_SCRIPT_URL</span> · <span class="tool">NEXT_PUBLIC_APP_NAME</span></div></div></div>
+    <div class="step"><div class="n">4</div><div class="b"><div class="t">Deploy → ได้ URL จริง</div><div class="d">เช่น <code>https://line-money-sheet.vercel.app</code></div></div></div>
+    <div class="step"><div class="n">5</div><div class="b"><div class="t">ตั้ง LIFF Endpoint URL = URL Vercel</div><div class="d">แล้วเปิด <code>https://liff.line.me/{LIFF_ID}</code> บนมือถือ</div></div></div>
+  </div>
+  <figure class="code agent"><figcaption>terminal — push ขึ้น GitHub</figcaption><pre><script type="text/plain">git init
+git add .
+git commit -m "init: LINE Money Sheet"
+git remote add origin https://github.com/<user>/line-money-sheet.git
+git push -u origin main</script></pre></figure>
+  <div class="note warn"><b>env ฝังตอน build:</b> ค่า <code>NEXT_PUBLIC_*</code> ถูกฝังตอน build — ถ้าแก้ env ทีหลังต้องกด <strong>Redeploy</strong> บน Vercel ใหม่ทุกครั้ง</div>
+  <div class="note why"><b>อยากลองกับ LINE ก่อน Deploy?</b> ใช้ tunnel เปิด localhost ออกเน็ตชั่วคราว: <code>cloudflared tunnel --url http://localhost:3000</code> (หรือ <code>ngrok http 3000</code>) แล้วเอา URL ไปใส่เป็น LIFF Endpoint URL ชั่วคราว</div>
+  <p>รายละเอียดเต็ม + ตารางแก้ปัญหา production + วิธีเลี่ยง CORS ด้วย API proxy อยู่ใน <code>docs/deploy.md</code></p>
+
+  <h2 id="roadmap"><span class="num">08</span>Roadmap</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><div class="b"><div class="t">Phase 1 ✅ — ตัวใช้งานได้จริง</div><div class="d">UI Dashboard, เพิ่มรายการ, เชื่อม LIFF, บันทึกลง Sheet</div></div></div>
+    <div class="step"><div class="n">2</div><div class="b"><div class="t">Phase 2 ✅ — ใช้สะดวกขึ้น</div><div class="d">History, filter, สรุปรายเดือน, Web Dashboard</div></div></div>
+    <div class="step"><div class="n">3</div><div class="b"><div class="t">Phase 3 ✅ — เทมเพลต + คู่มือ</div><div class="d">เทมเพลต Sheet/Apps Script, คู่มือ Setup, <span class="tool">.env.example</span></div></div></div>
+    <div class="step"><div class="n">4</div><div class="b"><div class="t">Phase 4 🔜 — เพิ่ม AI</div><div class="d">พิมพ์ "กาแฟ 65" ใน LINE → AI แยกหมวด + Flex Message ตอบกลับอัตโนมัติ</div></div></div>
+  </div>
+  <p><strong>License:</strong> MIT — แจกจ่ายและแก้ไขได้อิสระ</p>
+
+  <div class="foot">
+    สร้างจาก <code>README.md</code> ของโปรเจกต์ LINE Money Sheet · เอกสาร HTML หน้าเดียว self-contained · มีปุ่ม 📋 Copy ต่อหัวข้อ และ Copy ทั้งหมด (llms.txt) สำหรับป้อนให้ AI
+    <br><br>
+    <strong>© 2026 บริษัท เอไอ อันล็อก อินโนเวชั่น จำกัด</strong>
+  </div>
+</main>
+</div>
+
+<script>
+  // แปลง <pre><script type="text/plain"> เป็นโค้ดที่ escape อัตโนมัติ (textContent กัน HTML injection)
+  document.querySelectorAll("pre > script[type='text/plain']").forEach(function (s) {
+    var pre = s.parentElement;
+    var code = document.createElement("code");
+    code.textContent = s.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.textContent = "";
+    pre.appendChild(code);
+  });
+  // active state ของ TOC ตาม scroll
+  var links = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var map = {};
+  links.forEach(function (a) { var id = a.getAttribute("href").slice(1); map[id] = a; });
+  var obs = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting && map[e.target.id]) {
+        links.forEach(function (l) { l.style.color = ""; l.style.background = ""; });
+        map[e.target.id].style.color = "var(--text)";
+        map[e.target.id].style.background = "var(--bg-inset)";
+      }
+    });
+  }, { rootMargin: "-10% 0px -80% 0px" });
+  document.querySelectorAll("h2[id],h3[id]").forEach(function (h) { obs.observe(h); });
+</script>
+
+<script>
+  // ===== ปุ่ม Copy: แปลง section/ทั้งหน้า เป็น Markdown สำหรับส่งให้ AI =====
+  (function () {
+    // เมตาเดต้าที่ใส่หัวเอกสารตอน Copy ทั้งหมด (เติมโดยผู้สร้างเอกสาร; เว้นว่าง [] ได้)
+    var DOC_META = ["> โปรเจกต์: **LINE Money Sheet** — Next.js LIFF expense tracker + Google Sheet (ไม่มี backend)",
+"> ไฟล์อ้างอิง: `README.md`, `app/`, `lib/`, `google-apps-script/Code.gs`",
+"> ที่มา design: Claude Design project \"LINE Money Sheet\""];
+
+    function inline(node) {
+      var out = "", ch = node.childNodes, i;
+      for (i = 0; i < ch.length; i++) {
+        var n = ch[i];
+        if (n.nodeType === 3) { out += n.nodeValue; continue; }
+        if (n.nodeType !== 1) continue;
+        if (n.classList && n.classList.contains("copy-btn")) continue;
+        var tag = n.tagName.toLowerCase();
+        if (tag === "code") out += "`" + n.textContent + "`";
+        else if (tag === "strong" || tag === "b") out += "**" + inline(n).trim() + "**";
+        else if (tag === "em" || tag === "i") out += "*" + inline(n).trim() + "*";
+        else if (tag === "br") out += "\n";
+        else if (tag === "a") {
+          var href = n.getAttribute("href") || "", t = inline(n).trim();
+          out += /^https?:/i.test(href) ? ("[" + t + "](" + href + ")") : t;
+        } else out += inline(n);
+      }
+      return out;
+    }
+    function headingText(h) {
+      var clone = h.cloneNode(true);
+      var b = clone.querySelector(".copy-btn"); if (b) b.remove();
+      var num = clone.querySelector(".num"), pre = "";
+      if (num) { pre = num.textContent.trim(); if (pre) pre += " "; num.remove(); }
+      return (pre + clone.textContent.trim()).replace(/\s+/g, " ").trim();
+    }
+    function fence(code, lang) { return "```" + (lang || "") + "\n" + String(code).replace(/\s+$/, "") + "\n```"; }
+    function langOf(code) { var t = String(code).trim(); return (/^[\[{]/.test(t) && /"\s*:/.test(t)) ? "json" : "js"; }
+    function tableMd(table) {
+      var rows = [].slice.call(table.querySelectorAll("tr")); if (!rows.length) return "";
+      var lines = [];
+      rows.forEach(function (tr, idx) {
+        var cells = [].slice.call(tr.children).map(function (td) { return inline(td).replace(/\s+/g, " ").trim(); });
+        lines.push("| " + cells.join(" | ") + " |");
+        if (idx === 0) lines.push("| " + cells.map(function () { return "---"; }).join(" | ") + " |");
+      });
+      return lines.join("\n");
+    }
+    function noteMd(el) {
+      var e = el.classList.contains("why") ? "💡" : el.classList.contains("warn") ? "⚠️" : el.classList.contains("key") ? "🔑" : "📌";
+      return "> " + e + " " + inline(el).replace(/\s+/g, " ").trim();
+    }
+    function flowMd(el) {
+      return [].slice.call(el.querySelectorAll(".step")).map(function (s) {
+        var n = s.querySelector(".n"), t = s.querySelector(".t"), d = s.querySelector(".d");
+        return (n ? n.textContent.trim() : "-") + ". **" + (t ? inline(t).trim() : "") + "** — " + (d ? inline(d).replace(/\s+/g, " ").trim() : "");
+      }).join("\n");
+    }
+    function blockMd(el) {
+      if (el.nodeType !== 1) return "";
+      if (el.classList && (el.classList.contains("copy-tools") || el.classList.contains("copy-btn"))) return "";
+      var tag = el.tagName.toLowerCase();
+      if (tag === "h1") return "# " + headingText(el);
+      if (tag === "h2") return "## " + headingText(el);
+      if (tag === "h3") return "### " + headingText(el);
+      if (tag === "p") return inline(el).replace(/[ \t]+\n/g, "\n").trim();
+      if (tag === "ul" || tag === "ol") {
+        var i = 0;
+        return [].slice.call(el.children).filter(function (li) { return li.tagName && li.tagName.toLowerCase() === "li"; }).map(function (li) {
+          i++; return (tag === "ol" ? (i + ". ") : "- ") + inline(li).replace(/\s+/g, " ").trim();
+        }).join("\n");
+      }
+      if (tag === "figure" && el.classList.contains("code")) {
+        var cap = el.querySelector("figcaption"), pre = el.querySelector("pre");
+        var codeEl = pre ? pre.querySelector("code") : null;
+        var codeTxt = codeEl ? codeEl.textContent : (pre ? pre.textContent : "");
+        return (cap ? ("**" + cap.textContent.trim() + "**\n") : "") + fence(codeTxt, langOf(codeTxt));
+      }
+      if (el.classList.contains("diagram")) return fence(el.textContent, "text");
+      if (el.classList.contains("note")) return noteMd(el);
+      if (el.classList.contains("flow")) return flowMd(el);
+      if (tag === "table") return tableMd(el);
+      return inline(el).replace(/\s+/g, " ").trim();
+    }
+    function serialize(els) {
+      var blocks = [];
+      els.forEach(function (el) { var md = blockMd(el); if (md && md.trim()) blocks.push(md.trim()); });
+      return blocks.join("\n\n");
+    }
+    var h1el = document.querySelector("h1");
+    var SOURCE = h1el ? h1el.textContent.trim() : "เอกสาร";
+
+    function fallbackCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyText(text, btn, okLabel) {
+      var orig = btn.getAttribute("data-label") || btn.textContent;
+      function done() { btn.textContent = okLabel; btn.classList.add("ok"); setTimeout(function () { btn.textContent = orig; btn.classList.remove("ok"); }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      else { fallbackCopy(text); done(); }
+    }
+
+    var main = document.querySelector("main");
+
+    // ----- ปุ่ม Copy ต่อ section (ต่อ "หน้า") -----
+    var kids = [].slice.call(main.children), sections = [], cur = null;
+    kids.forEach(function (el) {
+      if (el.tagName && el.tagName.toLowerCase() === "h2") { cur = { h2: el, els: [el] }; sections.push(cur); }
+      else if (cur) cur.els.push(el);
+    });
+    sections.forEach(function (sec) {
+      var btn = document.createElement("button");
+      btn.className = "copy-btn"; btn.type = "button";
+      btn.textContent = "📋 Copy"; btn.setAttribute("data-label", "📋 Copy");
+      btn.title = "คัดลอกหัวข้อนี้เป็น Markdown (พร้อมที่มา) สำหรับป้อนให้ AI";
+      btn.addEventListener("click", function () {
+        copyText("> _ที่มา: " + SOURCE + "_\n\n" + serialize(sec.els) + "\n", btn, "✓ คัดลอกแล้ว");
+      });
+      sec.h2.appendChild(btn);
+    });
+
+    // ----- ปุ่ม Copy ทั้งหมด (llms.txt) บนหน้าแรก -----
+    function buildAll() {
+      var h1 = main.querySelector("h1"), sub = main.querySelector("p.sub"), out = [];
+      out.push("# " + headingText(h1));
+      if (sub) out.push("> " + inline(sub).replace(/\s+/g, " ").trim());
+      out.push("> **เอกสารนี้ถูกนำออกจากหน้า HTML เพื่อใช้เป็น context ป้อนให้ AI** (Markdown ล้วน, โค้ดอยู่ใน code fence พร้อม language hint)");
+      if (DOC_META && DOC_META.length) out.push(DOC_META.join("\n"));
+      var toc = ["## สารบัญ"];
+      sections.forEach(function (sec) { toc.push("- " + headingText(sec.h2)); });
+      out.push(toc.join("\n"));
+      sections.forEach(function (sec) { out.push(serialize(sec.els)); });
+      return out.join("\n\n") + "\n";
+    }
+    var tools = document.createElement("div");
+    tools.className = "copy-tools";
+    var allBtn = document.createElement("button");
+    allBtn.className = "copy-all"; allBtn.type = "button";
+    allBtn.textContent = "📋 Copy ทั้งหมด (llms.txt)"; allBtn.setAttribute("data-label", "📋 Copy ทั้งหมด (llms.txt)");
+    allBtn.addEventListener("click", function () { copyText(buildAll(), allBtn, "✓ คัดลอกทั้งหมดแล้ว"); });
+    var hint = document.createElement("span");
+    hint.className = "hint"; hint.textContent = "คัดลอกทั้งเอกสารเป็น Markdown (มี metadata + สารบัญ) สำหรับป้อนให้ AI";
+    tools.appendChild(allBtn); tools.appendChild(hint);
+    var sub = main.querySelector("p.sub");
+    if (sub) sub.parentNode.insertBefore(tools, sub.nextSibling); else main.insertBefore(tools, main.firstChild);
+  })();
+</script>
+</body>
+</html>

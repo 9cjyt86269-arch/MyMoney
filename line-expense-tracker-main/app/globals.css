@@ -1,0 +1,178 @@
+:root {
+  /* LINE Money Sheet design tokens */
+  --accent: #06c755;
+  --accent-dark: #04a14b;
+  --expense: #e64545;
+  --bg: #f4f6f9;
+  --bg-chrome: #e9ecf1;
+  --card: #ffffff;
+  --border: #e6e9ef;
+  --border-soft: #f3f5f8;
+  --ink: #1f2733;
+  --ink-2: #48505c;
+  --ink-3: #69727f;
+  --muted: #8a94a6;
+  --muted-2: #9aa3b2;
+  --radius-card: 18px;
+  --shadow-card: 0 2px 10px rgba(16, 24, 40, 0.04);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: "Prompt", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background: var(--bg-chrome);
+}
+
+input,
+button,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  outline: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* custom scrollbar */
+.scl::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.scl::-webkit-scrollbar-thumb {
+  background: #cfd6e0;
+  border-radius: 8px;
+}
+.scl::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes toastIn {
+  0% {
+    transform: translate(-50%, 16px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+.fade-up {
+  animation: fadeUp 0.3s ease both;
+}
+
+/* ===== App phone frame (มือถือ/LIFF) ===== */
+.app-frame {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+@media (min-width: 480px) {
+  body {
+    background: var(--bg-chrome);
+  }
+  .app-frame {
+    min-height: 100dvh;
+  }
+}
+
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 16px 110px;
+}
+
+/* card */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* inputs */
+.text-input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+  color: var(--ink);
+}
+.text-input:focus {
+  border-color: var(--accent);
+}
+
+/* primary button */
+.btn-primary {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 15px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  background: var(--accent);
+  box-shadow: 0 8px 20px rgba(6, 199, 85, 0.4);
+}
+.btn-primary:active {
+  transform: scale(0.99);
+}
+.btn-outline {
+  width: 100%;
+  padding: 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+}
